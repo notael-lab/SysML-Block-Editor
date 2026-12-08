@@ -1,0 +1,27 @@
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fd,#0a0d18);--pane:light-dark(#fff,#10152a);--ink:light-dark(#0b1020,#e6eaf6);--mute:light-dark(#5a6480,#93a0c4);--line:light-dark(#d9dff0,#232b4a);--acc:#1240e0;--acct:light-dark(#1240e0,#8aa5ff);--zone:light-dark(#eef2ff,#162050);--err:#d92d20;--warn:light-dark(#b86e00,#f0a530)}
+*{box-sizing:border-box}
+html,body,#root{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
+.top{background:var(--acc);color:#fff;display:flex;gap:14px;align-items:center;padding:10px 14px}
+.top .muted{color:#dbe3ff}
+main{display:grid;grid-template-columns:272px 1fr 320px;min-height:0}
+aside{background:var(--pane);overflow:auto;padding:0 8px 20px;border-right:1px solid var(--line)}
+aside:last-child{border-right:0;border-left:1px solid var(--line)}
+h2{font:600 12px/1 system-ui;color:var(--mute);margin:14px 6px 8px}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:6px 8px;min-height:32px}
+.row:hover,.row.on{background:var(--zone)}
+.bd{font:600 10px/1 system-ui;border:1px solid var(--line);border-radius:3px;padding:3px 4px;color:var(--mute)}
+.stage{display:grid;grid-template-rows:auto 1fr;min-height:0}
+.crumb{display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.crumb button{background:none;border:0;color:var(--acct)}
+.canvas-placeholder{padding:20px;overflow:auto}
+.canvas-placeholder li{padding:3px 0}
+.muted{color:var(--mute)}
+.issues li{font-size:12.5px;padding:7px 8px;border-left:3px solid var(--acct);margin:4px 0;background:var(--zone);border-radius:4px}
+.issues li.s-err{border-left-color:var(--err)}
+.issues li.s-warn{border-left-color:var(--warn)}
+.tag{font:600 10px system-ui;margin-right:6px;color:var(--acct)}
+@media (max-width:900px){main{grid-template-columns:1fr}aside{display:none}}
