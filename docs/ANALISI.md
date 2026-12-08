@@ -58,7 +58,10 @@ Fase 0 — porting del core:
 - [x] Regole di creazione delle relazioni (`rules.ts`)
 - [x] Verifiche SysML + INCOSE e indicatori di tracciabilità (`validation.ts`)
 - [x] Formato file con controllo di formato e versione (`serialization.ts`)
-- [x] Modelli di esempio: drone (`example.ts`) e ETCS di bordo Baseline 3 con interfaccia STM (`exampleEtcs.ts`)
+- [x] Modelli di esempio: drone (`example.ts`) e ETCS di bordo Baseline 4 con interfaccia STM (`exampleEtcs.ts`;
+      modi e transizioni del SUBSET-026 v4.0.0 §4.6 in `etcsB4Modes.ts`)
+- [x] Più diagrammi stm dello stesso contesto descrivono una sola macchina a stati (`stateMachines`): stato iniziale e
+      raggiungibilità si verificano sull'unione delle viste
 
 Fase 1 — parità con il prototipo:
 
@@ -68,7 +71,8 @@ Fase 1 — parità con il prototipo:
 - [x] Palette per tipo di diagramma, creazione delle relazioni con le regole del core e messaggio quando non sono ammesse
 - [x] Livelli di dettaglio con doppio tocco (ibd, attività, sotto-stati) e briciole
 - [x] Pannelli Struttura / Modello / Diagrammi con ricerca; proprietà per elemento, relazione e diagramma
-- [x] Verifiche con filtri e navigazione all'elemento; matrici di soddisfacimento, verifica, allocazione e interfacce
+- [x] Verifiche con filtri e navigazione all'elemento; matrici di soddisfacimento, verifica, allocazione, interfacce e
+      transizioni (stato di partenza × stato di arrivo, con le guardie)
 - [x] Export JSON e SVG, import da file o testo, scelta tra i modelli di esempio e nuovo modello
 - [x] Annulla/ripeti con Immer (condivisione strutturale, un gesto = una voce)
 - [x] Salvataggio automatico nel browser (localStorage) con viste e diagramma aperto

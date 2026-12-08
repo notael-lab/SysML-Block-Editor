@@ -3,7 +3,7 @@
  * per la scrittura dei requisiti e la tracciabilità.
  */
 import { BINDING_TERMS, ELEMENTS, RELATIONS, VAGUE_TERMS, WEAK_TERMS } from './metamodel.js';
-import { diagrams, elements, relations } from './model.js';
+import { diagrams, elements, relations, stateMachines } from './model.js';
 import { canRelate } from './rules.js';
 import type { Element, Id, Issue, Model, RuleSet, Severity } from './types.js';
 
@@ -188,20 +188,25 @@ export function validateModel(m: Model): Issue[] {
           add('info', 'INCOSE', `Azione «${n.n}» non allocata a un elemento fisico`, n.id);
       }
     }
-    if (g.k === 'stm') {
-      const inits = nodes.filter((n) => n.k === 'initial');
-      if (nodes.some((n) => n.k === 'state') && !inits.length) add('warn', 'SysML', `Macchina a stati «${g.n}» senza stato iniziale`, null, g.id);
-      const trans = rs.filter((r) => r.k === 'trans' && inDg.has(r.s) && inDg.has(r.t));
-      const seen = new Set(inits.map((n) => n.id));
-      const queue = [...seen];
-      while (queue.length) {
-        const c = queue.shift()!;
-        for (const r of trans) if (r.s === c && !seen.has(r.t)) (seen.add(r.t), queue.push(r.t));
-      }
-      if (inits.length)
-        for (const n of nodes)
-          if (n.k === 'state' && !seen.has(n.id)) add('warn', 'SysML', `Stato «${n.n}» non raggiungibile dallo stato iniziale`, n.id);
+  }
+
+  // Macchine a stati: le viste dello stesso contesto formano una sola macchina (stato iniziale e raggiungibilità sull'unione).
+  for (const sm of stateMachines(m)) {
+    const inMachine = new Set(sm.nodes.map((n) => n.id));
+    const inits = sm.nodes.filter((n) => n.k === 'initial');
+    const name = sm.views.length === 1 ? sm.views[0]!.n : sm.ctx.n;
+    if (sm.nodes.some((n) => n.k === 'state') && !inits.length)
+      add('warn', 'SysML', `Macchina a stati «${name}» senza stato iniziale`, null, sm.views[0]!.id);
+    const trans = rs.filter((r) => r.k === 'trans' && inMachine.has(r.s) && inMachine.has(r.t));
+    const seen = new Set(inits.map((n) => n.id));
+    const queue = [...seen];
+    while (queue.length) {
+      const c = queue.shift()!;
+      for (const r of trans) if (r.s === c && !seen.has(r.t)) (seen.add(r.t), queue.push(r.t));
     }
+    if (inits.length)
+      for (const n of sm.nodes)
+        if (n.k === 'state' && !seen.has(n.id)) add('warn', 'SysML', `Stato «${n.n}» non raggiungibile dallo stato iniziale`, n.id);
   }
 
   return issues.sort((a, b) => SEVERITY_ORDER[a.sev] - SEVERITY_ORDER[b.sev]);

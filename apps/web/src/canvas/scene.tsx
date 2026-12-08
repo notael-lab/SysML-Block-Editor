@@ -436,9 +436,11 @@ function buildEdges(m: Model, d: Diagram, views: Record<string, NodeView>): Edge
       p2[0] += nx;
       p2[1] += ny;
       path = `M${r1(p1[0])} ${r1(p1[1])}L${r1(p2[0])} ${r1(p2[1])}`;
-      mx = (p1[0] + p2[0]) / 2;
-      my = (p1[1] + p2[1]) / 2;
-      end = [p2[0] - dx * 24 - dy * 12, p2[1] - dy * 24 + dx * 12 + 4];
+      // Linee parallele: etichette sfalsate anche lungo la linea, altrimenti su linee vicine si sovrappongono.
+      const along = Math.min(Math.abs(off) * 1.75, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 3) * Math.sign(off) * sg;
+      mx = (p1[0] + p2[0]) / 2 + dx * along;
+      my = (p1[1] + p2[1]) / 2 + dy * along;
+      end =[p2[0] - dx * 24 - dy * 12, p2[1] - dy * 24 + dx * 12 + 4];
     }
     const nm = r.k === 'iflow' ? r.item || r.n || '' : r.k === 'comp' || r.k === 'aggr' ? '' : r.n || '';
     const labels: ReactElement[] = [];
