@@ -29,12 +29,17 @@ export function parseModel(json: string): Model {
   } catch {
     throw new ModelFormatError('JSON non valido');
   }
+  return readModel(o);
+}
+
+/** Come `parseModel`, per un oggetto già decodificato. Il risultato condivide gli oggetti dell'input. */
+export function readModel(o: unknown): Model {
   const wrapped = o as Partial<ModelFile> | null;
   if (wrapped && typeof wrapped === 'object' && 'format' in wrapped && wrapped.format !== FORMAT)
     throw new ModelFormatError(`Formato sconosciuto: ${String(wrapped.format)}`);
-  if (wrapped?.version !== undefined && wrapped.version > FORMAT_VERSION)
+  if (wrapped && typeof wrapped === 'object' && typeof wrapped.version === 'number' && wrapped.version > FORMAT_VERSION)
     throw new ModelFormatError(`Versione ${wrapped.version} non supportata (massima ${FORMAT_VERSION})`);
-  const m = (wrapped && 'model' in wrapped ? wrapped.model : o) as Partial<Model> | undefined;
+  const m = (wrapped && typeof wrapped === 'object' && 'model' in wrapped ? wrapped.model : o) as Partial<Model> | undefined;
   if (!m || typeof m !== 'object' || !m.els || !m.rels || !m.dgs || !m.root || !m.dgs[m.root])
     throw new ModelFormatError('Il file non contiene un modello SysML Studio');
   for (const d of Object.values(m.dgs)) {

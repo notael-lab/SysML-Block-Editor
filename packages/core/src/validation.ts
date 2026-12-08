@@ -140,6 +140,14 @@ export function validateModel(m: Model): Issue[] {
       if (a.type && b.type && a.type !== b.type)
         add('warn', 'SysML', `Connettore ${a.n} ↔ ${b.n}: interfacce diverse (${nm(a.type)} / ${nm(b.type)})`, a.id);
     }
+    for (const [port, via] of [
+      [a, r.sv],
+      [b, r.tv],
+    ] as const) {
+      const part = E(via);
+      if (via && port.k === 'port' && part && part.type !== port.owner)
+        add('err', 'SysML', `${RELATIONS[r.k].label}: la porta «${port.n}» non appartiene al tipo della parte «${part.n}»`, port.id);
+    }
     if (r.k === 'iflow') {
       const realized = rs.some(
         (c) =>
