@@ -29,6 +29,7 @@ import {
   drillTarget,
   ensureSubDiagram,
   exampleDroneModel,
+  exampleEtcsOnboardModel,
   flipRelation,
   nextRequirementId,
   placeMissingParts,
@@ -72,6 +73,7 @@ export type Modal =
   | { type: 'matrix' }
   | { type: 'export'; kind: 'json' | 'svg' }
   | { type: 'import' }
+  | { type: 'examples' }
   | { type: 'confirm'; title: string; message: string; onConfirm: () => void };
 export interface Toast {
   msg: string;
@@ -571,7 +573,9 @@ function replaceModel(model: Model, views: Record<Id, Viewport> = {}): void {
   });
 }
 
-export const loadExample = (): void => replaceModel(exampleDroneModel());
+export type ExampleKind = 'drone' | 'etcs';
+export const loadExample = (kind: ExampleKind = 'drone'): void =>
+  replaceModel(kind === 'etcs' ? exampleEtcsOnboardModel() : exampleDroneModel());
 export const newModel = (): void => replaceModel(createModel());
 export const importModel = (model: Model, views: Record<Id, Viewport> = {}): void => replaceModel(model, views);
 

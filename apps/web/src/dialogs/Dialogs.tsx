@@ -8,6 +8,7 @@ import {
   readModel,
   relations,
   serializeModel,
+  stateMachines,
   traceability,
   type DiagramKind,
   type Element,
@@ -22,11 +23,13 @@ import {
   closeModal,
   createDiagram,
   importModel,
+  loadExample,
   openModal,
   selectedElementId,
   toast,
   toggleMatrixCell,
   useEditor,
+  type ExampleKind,
 } from '../store/editor';
 import { download, fileName } from '../ui/download';
 
@@ -119,12 +122,13 @@ function NewDiagramDialog() {
   );
 }
 
-type MatrixTab = 'sat' | 'ver' | 'alloc' | 'itf';
+type MatrixTab = 'sat' | 'ver' | 'alloc' | 'itf' | 'trans';
 const MATRIX_TABS: [MatrixTab, string][] = [
   ['sat', 'Soddisfacimento'],
   ['ver', 'Verifica'],
   ['alloc', 'Allocazione'],
   ['itf', 'Interfacce'],
+  ['trans', 'Transizioni'],
 ];
 
 interface GridProps {
@@ -230,6 +234,72 @@ function InterfaceTable() {
   );
 }
 
+/** Sigla tra parentesi alla fine del nome («Full Supervision (FS)» → «FS»), altrimenti il nome accorciato. */
+const stateCode = (n: string): string => /\(([^()]{1,6})\)\s*$/.exec(n)?.[1] ?? cut(n, 16);
+
+/** Tabella delle transizioni di una macchina a stati (tutte le sue viste): righe = da, colonne = a. */
+function TransitionMatrix() {
+  const model = useEditor((s) => s.model);
+  const machines = stateMachines(model);
+  const [ctx, setCtx] = useState<Id | undefined>(undefined);
+  const sm = machines.find((x) => x.ctx.id === ctx) ?? machines[0];
+  if (!sm) return <div className="empty">Nessuna macchina a stati nel modello.</div>;
+  const states = sm.nodes.filter((n) => n.k === 'state');
+  const trans = relations(model).filter((r) => r.k === 'trans');
+  const find = (s: Id, t: Id) => trans.filter((r) => r.s === s && r.t === t);
+  return (
+    <>
+      {machines.length > 1 ? (
+        <label className="pick">
+          Macchina a stati{' '}
+          <select value={sm.ctx.id} onChange={(e) => setCtx(e.target.value)}>
+            {machines.map((x) => (
+              <option key={x.ctx.id} value={x.ctx.id}>
+                {x.ctx.n} ({x.views.length} {x.views.length === 1 ? 'vista' : 'viste'})
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <div className="scroll">
+        <table className="mx trm">
+          <thead>
+            <tr>
+              <th className="corner">da \ a</th>
+              {states.map((c) => (
+                <th key={c.id} scope="col" title={c.n}>
+                  {stateCode(c.n)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {states.map((r) => (
+              <tr key={r.id}>
+                <th scope="row" title={r.n}>
+                  {cut(r.n, 32)}
+                </th>
+                {states.map((c) => {
+                  const ts = find(r.id, c.id);
+                  return (
+                    <td key={c.id} className={r.id === c.id ? 'diag' : undefined} title={ts.map((t) => t.doc || t.n).join('\n') || undefined}>
+                      {ts.map((t) => t.n || '●').join(' ')}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="help">
+        Righe: stato di partenza; colonne: stato di arrivo. In ogni cella la guardia della transizione; tieni il puntatore sulla cella per la
+        descrizione. La tabella unisce tutte le viste della macchina a stati.
+      </div>
+    </>
+  );
+}
+
 function MatrixDialog() {
   const model = useEditor((s) => s.model);
   const [tab, setTab] = useState<MatrixTab>('sat');
@@ -276,6 +346,7 @@ function MatrixDialog() {
       {tab === 'ver' ? <Grid rows={leaf} cols={tests} k="verify" rowLabel={reqLabel} colToRow /> : null}
       {tab === 'alloc' ? <Grid rows={acts} cols={blocks} k="alloc" rowLabel={(a) => a.n} colToRow={false} /> : null}
       {tab === 'itf' ? <InterfaceTable /> : null}
+      {tab === 'trans' ? <TransitionMatrix /> : null}
     </Modal>
   );
 }
@@ -376,6 +447,46 @@ function ConfirmDialog({ title, message, onConfirm }: { title: string; message: 
   );
 }
 
+const EXAMPLES: { kind: ExampleKind; title: string; text: string }[] = [
+  {
+    kind: 'drone',
+    title: 'Consegna con drone',
+    text: 'Esempio didattico usato nella guida: tutti i tipi di diagramma, con alcuni difetti voluti da correggere.',
+  },
+  {
+    kind: 'etcs',
+    title: 'ETCS di bordo (Baseline 4)',
+    text: 'Sottosistema di bordo secondo la TSI CCS 2023: SUBSET-026 v4.0.0 con i 19 modi e tutte le transizioni, FRMCS, ATO, interfaccia STM verso i sistemi nazionali (SUBSET-035), requisiti EN 50155.',
+  },
+];
+
+function ExamplesDialog() {
+  return (
+    <Modal title="Modelli di esempio" small>
+      <ul className="examples">
+        {EXAMPLES.map((x) => (
+          <li key={x.kind}>
+            <div>
+              <b>{x.title}</b>
+              <div className="help">{x.text}</div>
+            </div>
+            <button
+              className="btn pri"
+              onClick={() => {
+                closeModal();
+                loadExample(x.kind);
+              }}
+            >
+              Apri
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="help">Il modello corrente viene sostituito: puoi tornare indietro con Annulla.</div>
+    </Modal>
+  );
+}
+
 export function ModalHost() {
   const modal = useEditor((s) => s.modal);
   useEffect(() => {
@@ -396,6 +507,8 @@ export function ModalHost() {
       return <ExportDialog key={modal.kind} kind={modal.kind} />;
     case 'import':
       return <ImportDialog />;
+    case 'examples':
+      return <ExamplesDialog />;
     case 'confirm':
       return <ConfirmDialog title={modal.title} message={modal.message} onConfirm={modal.onConfirm} />;
   }

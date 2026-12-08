@@ -6,3 +6,4 @@ export * from './edit.js';
 export * from './validation.js';
 export * from './serialization.js';
 export { exampleDroneModel } from './example.js';
+export { exampleEtcsOnboardModel } from './exampleEtcs.js';

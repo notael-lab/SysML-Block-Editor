@@ -1,4 +1,4 @@
-import { confirmThen, loadExample, newModel, openModal, redo, setDrawer, undo, useEditor } from '../store/editor';
+import { confirmThen, newModel, openModal, redo, setDrawer, undo, useEditor } from '../store/editor';
 import { Logo } from './icons';
 
 export function TopBar() {
@@ -27,9 +27,7 @@ export function TopBar() {
       <button onClick={() => openModal({ type: 'matrix' })}>Matrici</button>
       <button onClick={() => openModal({ type: 'export', kind: 'json' })}>Esporta</button>
       <button onClick={() => openModal({ type: 'import' })}>Importa</button>
-      <button onClick={() => confirmThen('Caricare il modello di esempio?', 'Il modello corrente verrà sostituito (puoi annullare).', loadExample)}>
-        Esempio
-      </button>
+      <button onClick={() => openModal({ type: 'examples' })}>Esempi</button>
       <button
         onClick={() => confirmThen('Nuovo modello?', 'Il modello corrente verrà sostituito da un modello vuoto (puoi annullare).', newModel)}
       >

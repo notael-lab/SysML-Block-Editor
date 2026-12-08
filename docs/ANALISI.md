@@ -15,7 +15,7 @@ Questo documento riassume cosa fa, dove sono i limiti e come lo si porta verso u
 | **Regole SysML** | Le relazioni non ammesse sono rifiutate con una spiegazione (tipi, cicli di composizione, flussi dal nodo finale, ecc.). |
 | **Verifiche** | Pannello con errori/avvisi/info: buona formazione SysML, porte/interfacce, attività e macchine a stati (raggiungibilità), qualità dei requisiti secondo INCOSE (forma «deve», singolarità, termini vaghi, misurabilità), tracciabilità. |
 | **Matrici** | Soddisfacimento, verifica, allocazione (modificabili a celle) e tabella delle interfacce. |
-| **I/O** | Annulla/ripeti (snapshot JSON), salvataggio in `localStorage`, export JSON e SVG, import JSON, modello di esempio (drone). |
+| **I/O** | Annulla/ripeti (snapshot JSON), salvataggio in `localStorage`, export JSON e SVG, import JSON, modelli di esempio (drone; ETCS di bordo). |
 | **UI** | Tre pannelli, cassetti su mobile, pinch-zoom, tema chiaro/scuro. |
 
 ## 2. Limiti tecnici
@@ -58,7 +58,10 @@ Fase 0 — porting del core:
 - [x] Regole di creazione delle relazioni (`rules.ts`)
 - [x] Verifiche SysML + INCOSE e indicatori di tracciabilità (`validation.ts`)
 - [x] Formato file con controllo di formato e versione (`serialization.ts`)
-- [x] Modello di esempio (`example.ts`)
+- [x] Modelli di esempio: drone (`example.ts`) e ETCS di bordo Baseline 4 con interfaccia STM (`exampleEtcs.ts`;
+      modi e transizioni del SUBSET-026 v4.0.0 §4.6 in `etcsB4Modes.ts`)
+- [x] Più diagrammi stm dello stesso contesto descrivono una sola macchina a stati (`stateMachines`): stato iniziale e
+      raggiungibilità si verificano sull'unione delle viste
 
 Fase 1 — parità con il prototipo:
 
@@ -68,12 +71,13 @@ Fase 1 — parità con il prototipo:
 - [x] Palette per tipo di diagramma, creazione delle relazioni con le regole del core e messaggio quando non sono ammesse
 - [x] Livelli di dettaglio con doppio tocco (ibd, attività, sotto-stati) e briciole
 - [x] Pannelli Struttura / Modello / Diagrammi con ricerca; proprietà per elemento, relazione e diagramma
-- [x] Verifiche con filtri e navigazione all'elemento; matrici di soddisfacimento, verifica, allocazione e interfacce
-- [x] Export JSON e SVG, import da file o testo, modello di esempio e nuovo modello
+- [x] Verifiche con filtri e navigazione all'elemento; matrici di soddisfacimento, verifica, allocazione, interfacce e
+      transizioni (stato di partenza × stato di arrivo, con le guardie)
+- [x] Export JSON e SVG, import da file o testo, scelta tra i modelli di esempio e nuovo modello
 - [x] Annulla/ripeti con Immer (condivisione strutturale, un gesto = una voce)
 - [x] Salvataggio automatico nel browser (localStorage) con viste e diagramma aperto
 - [x] Layout per telefono con cassetti laterali
-- [x] Test: 32 del core, 13 di scena e store dell'editor
+- [x] Test: 37 del core, 15 dell'editor (scena, store, impaginazione degli esempi)
 - [ ] Persistenza su IndexedDB con più modelli
 - [ ] Test end-to-end con Playwright in CI (i flussi principali sono stati verificati a mano nel browser)
 

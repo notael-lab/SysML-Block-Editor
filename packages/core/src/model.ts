@@ -126,6 +126,31 @@ export function removeFromDiagram(m: Model, dg: Id, el: Id): void {
 }
 
 /** Diagrammi in cui un elemento compare (per le porte: anche sulle parti tipizzate dal proprietario). */
+/** Macchina a stati: il contesto dei diagrammi stm e l'unione degli stati mostrati nelle sue viste. */
+export interface StateMachine {
+  ctx: Element;
+  views: Diagram[];
+  /** Stati e pseudostati, nell'ordine in cui compaiono nelle viste. */
+  nodes: Element[];
+}
+
+/** Raggruppa i diagrammi stm per contesto: più viste dello stesso contesto descrivono una sola macchina a stati. */
+export function stateMachines(m: Model): StateMachine[] {
+  const byCtx = new Map<Id, StateMachine>();
+  for (const g of diagrams(m)) {
+    const ctx = m.els[g.ctx];
+    if (g.k !== 'stm' || !ctx) continue;
+    const sm = byCtx.get(ctx.id) ?? { ctx, views: [], nodes: [] };
+    byCtx.set(ctx.id, sm);
+    sm.views.push(g);
+    for (const id of Object.keys(g.nodes)) {
+      const e = m.els[id];
+      if (e && (e.k === 'state' || e.k === 'initial' || e.k === 'final') && !sm.nodes.includes(e)) sm.nodes.push(e);
+    }
+  }
+  return [...byCtx.values()];
+}
+
 export function diagramsShowing(m: Model, id: Id): Diagram[] {
   const el = m.els[id];
   if (!el) return [];

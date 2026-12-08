@@ -3,7 +3,7 @@
  * per la scrittura dei requisiti e la tracciabilità.
  */
 import { BINDING_TERMS, ELEMENTS, RELATIONS, VAGUE_TERMS, WEAK_TERMS } from './metamodel.js';
-import { diagrams, elements, relations } from './model.js';
+import { diagrams, elements, relations, stateMachines } from './model.js';
 import { canRelate } from './rules.js';
 import type { Element, Id, Issue, Model, RuleSet, Severity } from './types.js';
 
@@ -11,6 +11,9 @@ const LETTERS = 'a-zàèéìòù';
 const hasWord = (text: string, w: string) => new RegExp(`(^|[^${LETTERS}])${w}([^${LETTERS}]|$)`).test(text);
 const countWord = (text: string, w: string) =>
   (text.match(new RegExp(`(^|[^${LETTERS}])${w}(?=[^${LETTERS}]|$)`, 'g')) ?? []).length;
+
+/** Termini vaghi da cercare come parola intera: «etc» non deve scattare dentro «ETCS». */
+const WHOLE_WORD_TERMS = new Set(['etc', 'tbd']);
 
 export type RequirementFinding = [Exclude<Severity, 'err'>, string];
 
@@ -24,7 +27,7 @@ export function checkRequirementText(el: Pick<Element, 'text'>): RequirementFind
   if (WEAK_TERMS.some((w) => hasWord(t, w))) out.push(['warn', 'Contiene termini non vincolanti (dovrebbe, potrebbe, può)']);
   if (binding > 1 || t.includes('e/o') || t.includes('and/or'))
     out.push(['warn', 'Non singolare: più obblighi nello stesso requisito, dividilo']);
-  const vague = VAGUE_TERMS.filter((v) => t.includes(v));
+  const vague = VAGUE_TERMS.filter((v) => (WHOLE_WORD_TERMS.has(v) ? hasWord(t, v) : t.includes(v)));
   if (vague.length) out.push(['warn', 'Termini vaghi, non verificabili: ' + vague.join(', ')]);
   if (!/\d/.test(t)) out.push(['info', 'Nessun valore misurabile: aggiungi una soglia con unità di misura']);
   if (t.length > 260) out.push(['info', 'Testo lungo: punta alla concisione']);
@@ -185,20 +188,25 @@ export function validateModel(m: Model): Issue[] {
           add('info', 'INCOSE', `Azione «${n.n}» non allocata a un elemento fisico`, n.id);
       }
     }
-    if (g.k === 'stm') {
-      const inits = nodes.filter((n) => n.k === 'initial');
-      if (nodes.some((n) => n.k === 'state') && !inits.length) add('warn', 'SysML', `Macchina a stati «${g.n}» senza stato iniziale`, null, g.id);
-      const trans = rs.filter((r) => r.k === 'trans' && inDg.has(r.s) && inDg.has(r.t));
-      const seen = new Set(inits.map((n) => n.id));
-      const queue = [...seen];
-      while (queue.length) {
-        const c = queue.shift()!;
-        for (const r of trans) if (r.s === c && !seen.has(r.t)) (seen.add(r.t), queue.push(r.t));
-      }
-      if (inits.length)
-        for (const n of nodes)
-          if (n.k === 'state' && !seen.has(n.id)) add('warn', 'SysML', `Stato «${n.n}» non raggiungibile dallo stato iniziale`, n.id);
+  }
+
+  // Macchine a stati: le viste dello stesso contesto formano una sola macchina (stato iniziale e raggiungibilità sull'unione).
+  for (const sm of stateMachines(m)) {
+    const inMachine = new Set(sm.nodes.map((n) => n.id));
+    const inits = sm.nodes.filter((n) => n.k === 'initial');
+    const name = sm.views.length === 1 ? sm.views[0]!.n : sm.ctx.n;
+    if (sm.nodes.some((n) => n.k === 'state') && !inits.length)
+      add('warn', 'SysML', `Macchina a stati «${name}» senza stato iniziale`, null, sm.views[0]!.id);
+    const trans = rs.filter((r) => r.k === 'trans' && inMachine.has(r.s) && inMachine.has(r.t));
+    const seen = new Set(inits.map((n) => n.id));
+    const queue = [...seen];
+    while (queue.length) {
+      const c = queue.shift()!;
+      for (const r of trans) if (r.s === c && !seen.has(r.t)) (seen.add(r.t), queue.push(r.t));
     }
+    if (inits.length)
+      for (const n of sm.nodes)
+        if (n.k === 'state' && !seen.has(n.id)) add('warn', 'SysML', `Stato «${n.n}» non raggiungibile dallo stato iniziale`, n.id);
   }
 
   return issues.sort((a, b) => SEVERITY_ORDER[a.sev] - SEVERITY_ORDER[b.sev]);
