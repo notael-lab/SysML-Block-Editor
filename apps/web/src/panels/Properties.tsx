@@ -164,7 +164,10 @@ function DiagramProps() {
 function RelationProps({ r }: { r: Relation }) {
   const model = useEditor((s) => s.model);
   const spec = RELATIONS[r.k];
-  const name = (id: string) => model.els[id]?.n || '?';
+  const name = (id: string) => {
+    const e = model.els[id];
+    return e ? e.n || ELEMENTS[e.k].label : '?';
+  };
   let fields: ReactNode;
   if (r.k === 'comp')
     fields = (

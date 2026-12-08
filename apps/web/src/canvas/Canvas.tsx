@@ -3,7 +3,7 @@
  * Selezione, trascinamento, ridimensionamento, porte lungo il bordo delle parti,
  * pan, zoom con rotella e pinch, doppio tocco per scendere di livello.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { Id } from '@sysml-studio/core';
 import {
   addAt,
@@ -53,7 +53,8 @@ export function Canvas() {
   sceneRef.current = scene;
   const v = view ?? DEFAULT_VIEW;
 
-  useEffect(() => {
+  // Layout effect: la dimensione della tela deve essere registrata prima della prima inquadratura.
+  useLayoutEffect(() => {
     registerCanvasSize(() => {
       const r = svgRef.current?.getBoundingClientRect();
       return { w: r?.width ?? 0, h: r?.height ?? 0 };

@@ -228,7 +228,7 @@ export function redo(): void {
 
 /* ---------- Vista (pan/zoom) ---------- */
 
-let canvasSize: () => Size = () => ({ w: 800, h: 600 });
+let canvasSize: () => Size = () => ({ w: 0, h: 0 });
 export function registerCanvasSize(fn: () => Size): void {
   canvasSize = fn;
 }
@@ -370,7 +370,7 @@ export function deleteCurrentDiagram(): void {
 
 /* ---------- Creazione sulla tela ---------- */
 
-const g10 = (v: number) => Math.round(v / 10) * 10;
+const g10 = (v: number) => Math.round(v / 10) * 10 || 0;
 
 /** Inserisce un elemento della palette nel punto `pt` (coordinate del modello). */
 export function addAt(k: ElementKind, pt: Point, target?: NodeView, focusName = true): void {

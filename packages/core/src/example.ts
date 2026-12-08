@@ -87,9 +87,9 @@ export function exampleDroneModel(): Model {
   M.dgs[d1]!.pp[gTlm + '@' + pGcs] = { s: 'l', t: 0.5 };
 
   place(M, d2, pBat, 0, 0, 190, 90);
-  place(M, d2, pProp, 400, 0, 210, 100);
+  place(M, d2, pProp, 520, 0, 210, 100);
   place(M, d2, pRad, 0, 230, 190, 90);
-  place(M, d2, pFc, 400, 230, 210, 90);
+  place(M, d2, pFc, 520, 230, 210, 90);
   M.dgs[d2]!.nodes[dTlm] = { x: -230, y: 267, w: 16, h: 16 };
   Object.assign(M.dgs[d2]!.pp, {
     [bPwr + '@' + pBat]: { s: 'r', t: 0.5 },
