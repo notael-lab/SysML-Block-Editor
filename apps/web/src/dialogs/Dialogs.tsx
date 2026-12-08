@@ -22,11 +22,13 @@ import {
   closeModal,
   createDiagram,
   importModel,
+  loadExample,
   openModal,
   selectedElementId,
   toast,
   toggleMatrixCell,
   useEditor,
+  type ExampleKind,
 } from '../store/editor';
 import { download, fileName } from '../ui/download';
 
@@ -376,6 +378,46 @@ function ConfirmDialog({ title, message, onConfirm }: { title: string; message: 
   );
 }
 
+const EXAMPLES: { kind: ExampleKind; title: string; text: string }[] = [
+  {
+    kind: 'drone',
+    title: 'Consegna con drone',
+    text: 'Esempio didattico usato nella guida: tutti i tipi di diagramma, con alcuni difetti voluti da correggere.',
+  },
+  {
+    kind: 'etcs',
+    title: 'ETCS di bordo (Baseline 3)',
+    text: 'Modello di riferimento del sottosistema di bordo: SUBSET-026, interfaccia STM verso i sistemi nazionali (SUBSET-035), requisiti EN 50155.',
+  },
+];
+
+function ExamplesDialog() {
+  return (
+    <Modal title="Modelli di esempio" small>
+      <ul className="examples">
+        {EXAMPLES.map((x) => (
+          <li key={x.kind}>
+            <div>
+              <b>{x.title}</b>
+              <div className="help">{x.text}</div>
+            </div>
+            <button
+              className="btn pri"
+              onClick={() => {
+                closeModal();
+                loadExample(x.kind);
+              }}
+            >
+              Apri
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="help">Il modello corrente viene sostituito: puoi tornare indietro con Annulla.</div>
+    </Modal>
+  );
+}
+
 export function ModalHost() {
   const modal = useEditor((s) => s.modal);
   useEffect(() => {
@@ -396,6 +438,8 @@ export function ModalHost() {
       return <ExportDialog key={modal.kind} kind={modal.kind} />;
     case 'import':
       return <ImportDialog />;
+    case 'examples':
+      return <ExamplesDialog />;
     case 'confirm':
       return <ConfirmDialog title={modal.title} message={modal.message} onConfirm={modal.onConfirm} />;
   }

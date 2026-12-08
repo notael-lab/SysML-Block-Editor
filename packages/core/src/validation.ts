@@ -12,6 +12,9 @@ const hasWord = (text: string, w: string) => new RegExp(`(^|[^${LETTERS}])${w}([
 const countWord = (text: string, w: string) =>
   (text.match(new RegExp(`(^|[^${LETTERS}])${w}(?=[^${LETTERS}]|$)`, 'g')) ?? []).length;
 
+/** Termini vaghi da cercare come parola intera: «etc» non deve scattare dentro «ETCS». */
+const WHOLE_WORD_TERMS = new Set(['etc', 'tbd']);
+
 export type RequirementFinding = [Exclude<Severity, 'err'>, string];
 
 /** Controlli di qualità sul testo di un requisito (INCOSE GtWR, sottoinsieme). */
@@ -24,7 +27,7 @@ export function checkRequirementText(el: Pick<Element, 'text'>): RequirementFind
   if (WEAK_TERMS.some((w) => hasWord(t, w))) out.push(['warn', 'Contiene termini non vincolanti (dovrebbe, potrebbe, può)']);
   if (binding > 1 || t.includes('e/o') || t.includes('and/or'))
     out.push(['warn', 'Non singolare: più obblighi nello stesso requisito, dividilo']);
-  const vague = VAGUE_TERMS.filter((v) => t.includes(v));
+  const vague = VAGUE_TERMS.filter((v) => (WHOLE_WORD_TERMS.has(v) ? hasWord(t, v) : t.includes(v)));
   if (vague.length) out.push(['warn', 'Termini vaghi, non verificabili: ' + vague.join(', ')]);
   if (!/\d/.test(t)) out.push(['info', 'Nessun valore misurabile: aggiungi una soglia con unità di misura']);
   if (t.length > 260) out.push(['info', 'Testo lungo: punta alla concisione']);

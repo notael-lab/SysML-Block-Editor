@@ -246,9 +246,11 @@ export function renderNode(m: Model, d: Diagram, v: BaseView): { H: number; shap
         ),
       };
     }
-    case 'actor':
+    case 'actor': {
+      // Il nome può andare su due righe, più largo della figura.
+      const L = wrap(el.n, 120, 12, 2);
       return {
-        H: 92,
+        H: 92 + (L.length - 1) * 15,
         shape: (
           <>
             <rect className="b hitbox" x={x} y={y} width={w} height={70} />
@@ -256,10 +258,11 @@ export function renderNode(m: Model, d: Diagram, v: BaseView): { H: number; shap
               <circle cx={cx} cy={y + 10} r={9} />
               <path d={`M${cx} ${y + 19}v24M${cx - 16} ${y + 28}h32M${cx} ${y + 43}l-13 20M${cx} ${y + 43}l13 20`} />
             </g>
-            {T(cx, y + 86, cut(el.n, 16), 'nm')}
+            {L.map((l, i) => T(cx, y + 86 + i * 15, l, 'nm', undefined, i))}
           </>
         ),
       };
+    }
     case 'uc': {
       const L = wrap(el.n, w - 30, 12, 3);
       return {
@@ -276,7 +279,8 @@ export function renderNode(m: Model, d: Diagram, v: BaseView): { H: number; shap
     case 'objnode': {
       const L = wrap(el.n, w - 18, 12, 3);
       const al = el.k === 'action' ? allocatedTo(m, el.id).map((e) => e.n) : [];
-      const extra = al.length ? 30 : 0;
+      // Spazio in basso per l'allocazione (azione) o per il tipo (nodo oggetto).
+      const extra = al.length ? 30 : el.k === 'objnode' && el.otype ? 14 : 0;
       const H = Math.max(h, L.length * 15 + 22 + extra);
       const mid = y + (H - extra) / 2;
       return {

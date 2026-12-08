@@ -8,6 +8,9 @@ verifiche automatiche secondo le regole SysML e le linee guida **INCOSE** per i 
 > regole SysML, livelli di dettaglio, verifiche, matrici, import/export, annulla/ripeti, salvataggio nel browser).
 > Vedi [docs/ANALISI.md](docs/ANALISI.md) per analisi e roadmap.
 >
+> Il pulsante **Esempi** apre due modelli completi: un drone per le consegne (didattico) e il sottosistema
+> ETCS di bordo (SUBSET-026 Baseline 3, interfaccia STM verso i sistemi nazionali del SUBSET-035, EN 50155).
+>
 > Versione pubblicata: https://notael-lab.github.io/SysML-Block-Editor/ (si aggiorna a ogni merge su `master`).
 
 ## Struttura

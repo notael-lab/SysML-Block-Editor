@@ -19,6 +19,11 @@ describe('checkRequirementText (INCOSE)', () => {
     const msgs = checkRequirementText({ text: 'Il drone deve volare 30 min e deve portare 2 kg.' }).map(([, m]) => m);
     expect(msgs.some((m) => m.startsWith('Non singolare'))).toBe(true);
   });
+  it('non scambia ETCS per il termine vago «etc», che resta segnalato da solo', () => {
+    expect(checkRequirementText({ text: 'Il bordo ETCS deve frenare entro 1 s.' })).toEqual([]);
+    const msgs = checkRequirementText({ text: 'Il bordo deve gestire freni, porte etc. entro 1 s.' }).map(([, m]) => m);
+    expect(msgs.some((m) => m.includes('vaghi') && m.includes('etc'))).toBe(true);
+  });
   it('non confonde "deve" dentro altre parole', () => {
     const msgs = checkRequirementText({ text: 'Il drone devebbe 2 kg' }).map(([, m]) => m);
     expect(msgs.some((m) => m.includes('«deve»'))).toBe(true);
