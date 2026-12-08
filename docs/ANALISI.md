@@ -49,17 +49,33 @@ Principi:
 - **Local-first.** Fase 1 senza backend; la persistenza passa a IndexedDB e a file su disco. Il server arriva quando servono
   condivisione e collaborazione.
 
-### Stato attuale del porting (questa PR)
+### Stato
+
+Fase 0 — porting del core:
 
 - [x] Metamodello tipizzato (`metamodel.ts`, `types.ts`)
-- [x] Operazioni sul modello con cancellazioni a cascata (`model.ts`)
+- [x] Operazioni sul modello con cancellazioni a cascata (`model.ts`) e operazioni dell'editor (`edit.ts`)
 - [x] Regole di creazione delle relazioni (`rules.ts`)
 - [x] Verifiche SysML + INCOSE e indicatori di tracciabilità (`validation.ts`)
 - [x] Formato file con controllo di formato e versione (`serialization.ts`)
 - [x] Modello di esempio (`example.ts`)
-- [x] 20 test unitari
-- [x] Scheletro web: albero dei diagrammi, briciole, pannello verifiche
-- [ ] Tela SVG interattiva → fase 1
+
+Fase 1 — parità con il prototipo:
+
+- [x] Tela SVG: notazione di tutti i 18 tipi di elemento, linee con marker, cornice e intestazione del diagramma
+- [x] Selezione, trascinamento, ridimensionamento, porte spostabili sul bordo delle parti
+- [x] Pan e zoom (rotellina, trackpad, due dita), adatta alla vista
+- [x] Palette per tipo di diagramma, creazione delle relazioni con le regole del core e messaggio quando non sono ammesse
+- [x] Livelli di dettaglio con doppio tocco (ibd, attività, sotto-stati) e briciole
+- [x] Pannelli Struttura / Modello / Diagrammi con ricerca; proprietà per elemento, relazione e diagramma
+- [x] Verifiche con filtri e navigazione all'elemento; matrici di soddisfacimento, verifica, allocazione e interfacce
+- [x] Export JSON e SVG, import da file o testo, modello di esempio e nuovo modello
+- [x] Annulla/ripeti con Immer (condivisione strutturale, un gesto = una voce)
+- [x] Salvataggio automatico nel browser (localStorage) con viste e diagramma aperto
+- [x] Layout per telefono con cassetti laterali
+- [x] Test: 32 del core, 13 di scena e store dell'editor
+- [ ] Persistenza su IndexedDB con più modelli
+- [ ] Test end-to-end con Playwright in CI (i flussi principali sono stati verificati a mano nel browser)
 
 ## 4. Roadmap
 
@@ -85,4 +101,4 @@ Principi:
 
 - Licenza del progetto (il repository è attualmente pubblico, senza licenza).
 - Visibilità: il repository esistente è **pubblico**; se deve essere privato va cambiato dalle impostazioni GitHub.
-- Hosting della web app (GitHub Pages, Cloudflare Pages, …).
+- Hosting della web app: GitHub Pages, pubblicata da `.github/workflows/pages.yml` a ogni push su `master`.

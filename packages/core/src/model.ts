@@ -155,24 +155,30 @@ export function diagramPath(m: Model, dg: Id): Diagram[] {
   return chain;
 }
 
+/** Prefisso del nome predefinito, seguito da un numero progressivo. */
 const DEFAULT_NAMES: Partial<Record<ElementKind, string>> = {
-  block: 'Blocco',
-  itf: 'Interfaccia',
-  pkg: 'Package',
-  actor: 'Attore',
-  uc: 'Caso d’uso',
-  req: 'Requisito',
-  test: 'Test',
-  action: 'Azione',
-  objnode: 'Oggetto',
-  state: 'Stato',
+  block: 'Blocco ',
+  itf: 'Interfaccia ',
+  pkg: 'Package ',
+  actor: 'Attore ',
+  uc: 'Caso d’uso ',
+  req: 'Requisito ',
+  test: 'Test ',
+  action: 'Azione ',
+  objnode: 'Oggetto ',
+  state: 'Stato ',
+  part: 'parte',
+  port: 'p',
 };
 
+/** Nome predefinito per un nuovo elemento, mai uguale a quello di un elemento esistente dello stesso tipo. */
 export function defaultName(m: Model, k: ElementKind): string {
   if (k === 'note') return 'Nota';
   const base = DEFAULT_NAMES[k];
   if (!base) return '';
-  return `${base} ${elements(m).filter((e) => e.k === k).length + 1}`;
+  const same = elements(m).filter((e) => e.k === k);
+  const used = new Set(same.map((e) => e.n));
+  for (let i = same.length + 1; ; i++) if (!used.has(base + i)) return base + i;
 }
 
 /** Prossimo ID requisito libero, nella forma REQ-01. */

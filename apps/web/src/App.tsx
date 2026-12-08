@@ -1,83 +1,63 @@
-import { useEffect, useMemo, useState } from 'react';
-import { DIAGRAMS, ELEMENTS, diagramPath, diagrams, traceability, validateModel, type Diagram, type Model } from '@sysml-studio/core';
-import { loadModel, saveModel } from './storage';
+import { useEffect } from 'react';
+import { Stage } from './canvas/Stage';
+import { ModalHost } from './dialogs/Dialogs';
+import { LeftPanel } from './panels/LeftPanel';
+import { RightPanel } from './panels/RightPanel';
+import { cancelTool, drill, redo, removeSelection, selectedElement, setDrawer, undo, useEditor } from './store/editor';
+import { Toast } from './ui/Toast';
+import { TopBar } from './ui/TopBar';
 
-/**
- * Scheletro dell'editor: struttura a tre pannelli del prototipo (modello · tela · verifiche).
- * La tela SVG interattiva verrà portata dal prototipo nella prossima fase (vedi docs/ROADMAP.md).
- */
+/** Scorciatoie: Ctrl+Z / Ctrl+Y, Canc, Esc, Invio (scende di livello). Inattive mentre si scrive. */
+function useShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const s = useEditor.getState();
+      if (s.modal) return;
+      const ctrl = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+      if (ctrl && k === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if (ctrl && k === 'y') {
+        e.preventDefault();
+        redo();
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && s.sel) {
+        e.preventDefault();
+        removeSelection();
+      } else if (e.key === 'Escape') {
+        cancelTool();
+        if (s.drawer) setDrawer(null);
+      } else if (e.key === 'Enter' && s.sel && 'key' in s.sel && !t?.closest('button, [role="button"]')) {
+        const el = selectedElement(s);
+        if (el) drill(el);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+}
+
 export function App() {
-  const [model] = useState<Model>(loadModel);
-  const [current, setCurrent] = useState(model.root);
-  useEffect(() => saveModel(model), [model]);
-
-  const issues = useMemo(() => validateModel(model), [model]);
-  const kpi = useMemo(() => traceability(model), [model]);
-  const dg = model.dgs[current] ?? model.dgs[model.root]!;
-  const children = (parent: string | null) => diagrams(model).filter((d) => d.parent === parent);
-
-  const renderTree = (d: Diagram, depth: number): React.ReactNode => (
-    <li key={d.id}>
-      <button className={d.id === dg.id ? 'row on' : 'row'} style={{ paddingLeft: 8 + depth * 14 }} onClick={() => setCurrent(d.id)}>
-        <span className="bd">{d.k}</span>
-        {model.els[d.ctx]?.n} · {d.n}
-      </button>
-      <ul>{children(d.id).map((c) => renderTree(c, depth + 1))}</ul>
-    </li>
-  );
-
+  useShortcuts();
+  const drawer = useEditor((s) => s.drawer);
   return (
-    <div className="app">
-      <header className="top">
-        <strong>SysML Studio</strong>
-        <span className="muted">{model.name}</span>
-      </header>
+    <>
+      <TopBar />
       <main>
-        <aside>
-          <h2>Diagrammi</h2>
-          <ul className="tree">{diagrams(model).filter((d) => !d.parent || !model.dgs[d.parent]).map((d) => renderTree(d, 0))}</ul>
+        <aside id="left" className={drawer === 'left' ? 'open' : undefined} aria-label="Modello">
+          <LeftPanel />
         </aside>
-        <section className="stage">
-          <nav className="crumb">
-            {diagramPath(model, dg.id).map((d) => (
-              <button key={d.id} onClick={() => setCurrent(d.id)}>
-                {model.els[d.ctx]?.n} · {d.n}
-              </button>
-            ))}
-          </nav>
-          <div className="canvas-placeholder">
-            <p>
-              <span className="bd">{dg.k}</span> {DIAGRAMS[dg.k].label} Diagram — {Object.keys(dg.nodes).length} elementi
-            </p>
-            <ul>
-              {Object.keys(dg.nodes)
-                .map((id) => model.els[id])
-                .filter((e) => e && e.n)
-                .map((e) => (
-                  <li key={e!.id}>
-                    <span className="bd">{ELEMENTS[e!.k].badge}</span> {e!.rid ? `${e!.rid} ` : ''}
-                    {e!.n}
-                  </li>
-                ))}
-            </ul>
-            <p className="muted">La tela SVG interattiva arriva nella fase 1 della roadmap.</p>
-          </div>
-        </section>
-        <aside>
-          <h2>Verifiche · {issues.length}</h2>
-          <p className="muted">
-            {kpi.satisfied}/{kpi.leafRequirements} requisiti soddisfatti · {kpi.allocatedActions}/{kpi.actions} azioni allocate
-          </p>
-          <ul className="issues">
-            {issues.map((i, n) => (
-              <li key={n} className={`s-${i.sev}`}>
-                <span className="tag">{i.rule}</span>
-                {i.msg}
-              </li>
-            ))}
-          </ul>
+        <Stage />
+        <aside id="right" className={drawer === 'right' ? 'open' : undefined} aria-label="Proprietà e verifiche">
+          <RightPanel />
         </aside>
       </main>
-    </div>
+      <div className={`scrim${drawer ? ' on' : ''}`} onClick={() => setDrawer(null)} />
+      <ModalHost />
+      <Toast />
+    </>
   );
 }

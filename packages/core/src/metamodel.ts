@@ -176,6 +176,28 @@ export const DRILL_DOWN: Partial<Record<ElementKind, DiagramKind>> = {
   req: 'req',
 };
 
+/** Livelli di dettaglio proposti nel pannello proprietà, per tipo di elemento. */
+export const SUB_DIAGRAMS: Partial<Record<ElementKind, readonly (readonly [DiagramKind, string])[]>> = {
+  block: [
+    ['ibd', 'Struttura interna'],
+    ['bdd', 'Scomposizione'],
+    ['stm', 'Macchina a stati'],
+    ['req', 'Requisiti'],
+    ['uc', 'Casi d’uso'],
+    ['act', 'Attività'],
+  ],
+  part: [['ibd', 'Struttura del tipo']],
+  action: [['act', 'Attività dettagliata']],
+  uc: [['act', 'Scenario (attività)']],
+  state: [['stm', 'Sotto-stati']],
+  pkg: [
+    ['pkg', 'Package'],
+    ['bdd', 'Blocchi'],
+    ['req', 'Requisiti'],
+  ],
+  req: [['req', 'Scomposizione']],
+};
+
 export const VERIFY_METHODS: readonly VerifyMethod[] = ['', 'Ispezione', 'Analisi', 'Dimostrazione', 'Test'];
 
 /** Termini vaghi e non verificabili (INCOSE Guide to Writing Requirements, R7/R26 e affini). */

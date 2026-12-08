@@ -4,14 +4,17 @@ Editor web **local-first** per modellare architetture di sistema in **SysML**: d
 (bdd, ibd, attività, macchine a stati, casi d'uso, requisiti, package), coerenza tra le viste e
 verifiche automatiche secondo le regole SysML e le linee guida **INCOSE** per i requisiti.
 
-> Stato: fase 0 — il core (metamodello, regole e verifiche) è stato portato in TypeScript e testato;
-> l'editor web è uno scheletro. Vedi [docs/ANALISI.md](docs/ANALISI.md) per analisi e roadmap.
+> Stato: fase 1 — l'editor web ha la tela interattiva e le funzioni del prototipo (diagrammi, relazioni con le
+> regole SysML, livelli di dettaglio, verifiche, matrici, import/export, annulla/ripeti, salvataggio nel browser).
+> Vedi [docs/ANALISI.md](docs/ANALISI.md) per analisi e roadmap.
+>
+> Versione pubblicata: https://notael-lab.github.io/SysML-Block-Editor/ (si aggiorna a ogni merge su `master`).
 
 ## Struttura
 
 ```
 packages/core   @sysml-studio/core — metamodello, operazioni, regole, verifiche, formato file
-apps/web        @sysml-studio/web  — editor React + Vite
+apps/web        @sysml-studio/web  — editor React + Vite (store, tela SVG, pannelli, finestre)
 legacy/         prototipo storico (block-editor-v0.html)
 docs/           analisi e roadmap
 ```
@@ -23,7 +26,7 @@ Requisiti: Node ≥ 20, pnpm 10 (`corepack enable`).
 ```bash
 pnpm install
 pnpm dev          # avvia l'editor su http://localhost:5173
-pnpm test         # test del core (Vitest)
+pnpm test         # test del core e dell'editor (Vitest)
 pnpm check        # typecheck + test + build, come in CI
 ```
 
